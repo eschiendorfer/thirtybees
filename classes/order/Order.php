@@ -34,6 +34,8 @@
  */
 class OrderCore extends ObjectModel implements CustomerThreadContextSourceInterfaceCore
 {
+    const INVOICE_PAYMENT_MODULES = ['invoicepayment', 'postschalter'];
+
     const ROUND_ITEM = 1;
     const ROUND_LINE = 2;
     const ROUND_TOTAL = 3;
@@ -3024,7 +3026,7 @@ class OrderCore extends ObjectModel implements CustomerThreadContextSourceInterf
         $query->select('MIN(id_order) as min, MAX(id_order) as max');
         $query->from('orders');
         $query->where('id_cart = '.(int) $this->id_cart);
-        if ($this->module === 'invoicepayment') {
+        if (in_array($this->module, self::INVOICE_PAYMENT_MODULES, true)) {
             $query->where("reference = '".pSQL($this->reference)."'");
         }
 
