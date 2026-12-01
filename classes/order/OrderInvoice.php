@@ -64,6 +64,7 @@ class OrderInvoiceCore extends ObjectModel
             'invoice_address'                 => ['type' => self::TYPE_HTML, 'validate' => 'isCleanHtml', 'size' => 1000],
             'delivery_address'                => ['type' => self::TYPE_HTML, 'validate' => 'isCleanHtml', 'size' => 1000],
             'note'                            => ['type' => self::TYPE_STRING, 'validate' => 'isCleanHtml', 'size' => ObjectModel::SIZE_TEXT],
+            'payment_due_date'                => ['type' => self::TYPE_DATE, 'validate' => 'isDateFormat', 'dbType' => 'date', 'allow_null' => true, 'dbNullable' => true],
             'date_add'                        => ['type' => self::TYPE_DATE, 'validate' => 'isDate', 'dbNullable' => false],
         ],
         'keys' => [
@@ -112,6 +113,8 @@ class OrderInvoiceCore extends ObjectModel
     public $delivery_address;
     /** @var string note */
     public $note;
+    /** @var string|null */
+    public $payment_due_date = null;
     /** @var string */
     public $date_add;
     /** @var Order */

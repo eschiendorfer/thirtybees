@@ -377,7 +377,6 @@ class HTMLTemplateZweiteMahnung extends HTMLTemplate
 			'erste_mahnung' => $erste_mahnung ?? '',
 			'price' => $preis,
             'barcode' => _PS_ROOT_DIR_.'/'.$image_path,
-            'payment_due_date' => HTMLTemplateInvoice::calculatePaymentDueDate($this->order),
         );
 
         if (Tools::getValue('debug')) {

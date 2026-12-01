@@ -538,6 +538,34 @@ class AdminOrdersControllerCore extends AdminController
     }
 
     /**
+     * Saves the payment due date an employee entered for an invoice
+     *
+     * @return void
+     *
+     * @throws PrestaShopException
+     */
+    public function processUpdateInvoicePaymentDueDate()
+    {
+        $orderInvoice = new OrderInvoice(Tools::getIntValue('id_order_invoice'));
+        $paymentDueDate = Tools::getValue('payment_due_date');
+
+        if (!$this->hasEditPermission()) {
+            $this->errors[] = Tools::displayError('You do not have permission to edit this.');
+        } elseif (!Validate::isLoadedObject($orderInvoice)) {
+            $this->errors[] = Tools::displayError('The invoice is invalid.');
+        } elseif (!Validate::isDateFormat($paymentDueDate)) {
+            $this->errors[] = Tools::displayError('The date is invalid');
+        } else {
+            $orderInvoice->payment_due_date = $paymentDueDate;
+            if (!$orderInvoice->update()) {
+                $this->errors[] = Tools::displayError('The payment due date was not saved.');
+                return;
+            }
+            Tools::redirectAdmin(static::$currentIndex.'&id_order='.$orderInvoice->id_order.'&vieworder&conf=4&token='.$this->token);
+        }
+    }
+
+    /**
      * Render list
      *
      * @return false|string

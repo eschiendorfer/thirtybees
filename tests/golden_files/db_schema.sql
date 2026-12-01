@@ -1569,6 +1569,7 @@ CREATE TABLE `PREFIX_order_invoice` (
   `invoice_address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `delivery_address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `note` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `payment_due_date` date DEFAULT NULL,
   `date_add` datetime NOT NULL,
   PRIMARY KEY (`id_order_invoice`),
   KEY `id_order` (`id_order`)

@@ -111,6 +111,16 @@
 						{if get_class($document) eq 'OrderInvoice'}
 							{if !$document->delivery_number}
 
+								<form action="{$current_index}&amp;id_order={$order->id}{if isset($smarty.get.token)}&amp;token={$smarty.get.token|escape:'html':'UTF-8'}{/if}" method="post" class="form-inline" style="display:inline-block">
+									<input type="hidden" name="action" value="updateInvoicePaymentDueDate" />
+									<input type="hidden" name="id_order_invoice" value="{$document->id}" />
+									<label for="paymentDueDate{$document->id}">{l s='Payment due date'}</label>
+									<input type="date" name="payment_due_date" id="paymentDueDate{$document->id}" class="form-control" value="{$document->payment_due_date|escape:'html':'UTF-8'}" required />
+									<button type="submit" class="btn btn-default" title="{l s='Save payment due date'}">
+										<i class="icon-save"></i>
+									</button>
+								</form>
+
 								{if $document->getRestPaid()}
 									<a href="#formAddPaymentPanel" class="js-set-payment btn btn-default anchor" data-amount="{$document->getRestPaid()}" data-id-invoice="{$document->id}" title="{l s='Set payment form'}">
 										<i class="icon-money"></i>

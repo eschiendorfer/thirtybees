@@ -366,7 +366,6 @@ class HTMLTemplateErsteMahnung extends HTMLTemplate
 			'versanddatum' => $versanddatum ?? $this->order->date_add,
 			'erinnerungdatum' => $erinnerungdatum ?? '',
             'barcode' => _PS_ROOT_DIR_.'/'.$image_path,
-            'payment_due_date' => HTMLTemplateInvoice::calculatePaymentDueDate($this->order),
         );
 
         if (Tools::getValue('debug')) {
