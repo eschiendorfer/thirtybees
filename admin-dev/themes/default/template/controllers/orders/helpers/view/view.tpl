@@ -1275,25 +1275,6 @@
                       </tr>
                       <tr>
                         <td>
-                          <label class="control-label" for="credit_shipping_adjustment">
-                            <span class="label-tooltip" data-toggle="tooltip" title="{l s='If you want to refund shipping costs the customer has already paid, enter a positive amount (for example 6.50). If shipping costs must be charged after the adjustment, for example because the order value falls below CHF 50, enter a negative amount (for example -6.50).'}">
-                              {l s='Shipping adjustment'}
-                            </span>
-                          </label>
-                        </td>
-                        <td class="text-right">
-                          <div class="input-group" style="width: 160px; margin-left: auto;">
-                            <div class="input-group-addon">{$currency->prefix}{$currency->suffix}</div>
-                            <input type="text" id="credit_shipping_adjustment" name="credit_shipping_adjustment" class="form-control text-right" value="0" disabled="disabled" />
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>{l s='Subtotal'}</td>
-                        <td class="text-right" id="credit_subtotal_display">0.00</td>
-                      </tr>
-                      <tr>
-                        <td>
                           <label class="control-label" for="credit_fee_adjustment">
                             <span class="label-tooltip" data-toggle="tooltip" title="{l s='Deduct cancellation payment fees or handling fees.'}">
                               {l s='Fee adjustment'}
@@ -1310,6 +1291,21 @@
                               <div class="input-group-addon">- {$currency->prefix}{$currency->suffix}</div>
                               <input type="text" id="credit_fee_adjustment" name="credit_fee_adjustment" class="form-control credit-adjustment-amount-input text-right" value="0" disabled="disabled" />
                             </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <label class="control-label" for="credit_shipping_adjustment">
+                            <span class="label-tooltip" data-toggle="tooltip" title="{l s='If you want to refund shipping costs the customer has already paid, enter a positive amount (for example 6.50). If shipping costs must be charged after the adjustment, for example because the order value falls below CHF 50, enter a negative amount (for example -6.50).'}">
+                              {l s='Shipping adjustment'}
+                            </span>
+                          </label>
+                        </td>
+                        <td class="text-right">
+                          <div class="input-group" style="width: 160px; margin-left: auto;">
+                            <div class="input-group-addon">{$currency->prefix}{$currency->suffix}</div>
+                            <input type="text" id="credit_shipping_adjustment" name="credit_shipping_adjustment" class="form-control text-right" value="0" disabled="disabled" />
                           </div>
                         </td>
                       </tr>
