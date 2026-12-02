@@ -2737,7 +2737,9 @@ class OrderCore extends ObjectModel implements CustomerThreadContextSourceInterf
         $this->total_paid_tax_incl -= $shippingCostChangeTaxIncl;
         $this->total_paid = $this->total_paid_tax_incl;
 
-        $this->update();
+        if (!$this->update()) {
+            return false;
+        }
 
         // Update OrderCarrier
         $orderCarrier = new OrderCarrier($this->getIdOrderCarrier());
@@ -2746,7 +2748,9 @@ class OrderCore extends ObjectModel implements CustomerThreadContextSourceInterf
         $orderCarrier->shipping_cost_tax_excl = $this->total_shipping_tax_excl;
         $orderCarrier->shipping_cost_tax_incl = $this->total_shipping_tax_incl;
         $orderCarrier->tracking_number = pSQL($trackingNumber);
-        $orderCarrier->update();
+        if (!$orderCarrier->update()) {
+            return false;
+        }
 
         // Update Invoice if needed
         if ($this->invoice_number) {
@@ -2757,7 +2761,7 @@ class OrderCore extends ObjectModel implements CustomerThreadContextSourceInterf
             $orderInvoice->total_paid_tax_excl -= $shippingCostChangeTaxExcl;
             $orderInvoice->total_paid_tax_incl -= $shippingCostChangeTaxIncl;
 
-            $orderInvoice->update();
+            return $orderInvoice->update();
         }
 
         return true;

@@ -2859,6 +2859,7 @@ class CartCore extends ObjectModel
         }
 
         $this->_products = null;
+        Cache::clean('Cart::getDeliveryOptionList_' . (int)$this->id . '_*');
         $return = parent::update($nullValues);
         Hook::triggerEvent('actionCartSave', ['cart' => $this]);
 
