@@ -426,12 +426,11 @@ class HTMLTemplateOrderSlipCore extends HTMLTemplate
 
     protected function getOrderSlipFeeAdjustmentRate(): float
     {
+        // Fees refer to the products after the cart rule adjustment; shipping is refunded without a fee.
         $feeBase = max(
             0.0,
             (float)$this->order_slip->total_products_tax_incl
-            + (float)$this->order_slip->total_shipping_tax_incl
             - (float)$this->order_slip->adjustment_cart_rule_tax_incl
-            - (float)$this->order_slip->adjustment_shipping_charge_tax_incl
         );
 
         if ($feeBase <= 0.0) {

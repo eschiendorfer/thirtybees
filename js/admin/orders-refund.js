@@ -404,10 +404,8 @@ function applyCreditReasonSuggestion() {
     totals = getCreditEnteredTotals();
   }
 
-  var cartRuleAdjustment = Math.min(totals.products, roundCreditAmount(getCreditAdjustmentAmount('cartRule')));
-  var feeBase = Math.max(0, totals.products + totals.shippingAdjustment - cartRuleAdjustment);
   if (suggestion.fee_adjustment && typeof suggestion.fee_adjustment.amount !== 'undefined') {
-    setCreditAdjustment('fee', suggestion.fee_adjustment.amount, feeBase);
+    setCreditAdjustment('fee', suggestion.fee_adjustment.amount, getCreditFeeBase(totals));
   } else {
     refreshSuggestedCreditAdjustments();
   }
@@ -489,8 +487,7 @@ function refreshSuggestedCreditAdjustments(preserveManualSource) {
     setCreditAdjustmentFromAmount('cartRule', totals.products, preserveManualSource);
   }
 
-  var cartRuleAdjustment = Math.min(totals.products, roundCreditAmount(getCreditAdjustmentAmount('cartRule')));
-  var subtotalAfterCartRule = Math.max(0, totals.products + totals.shippingAdjustment - cartRuleAdjustment);
+  var feeBase = getCreditFeeBase(totals);
   updateCreditFeeAdjustmentState();
   if (isNoCreditRefundMethod()) {
     return;
@@ -498,13 +495,19 @@ function refreshSuggestedCreditAdjustments(preserveManualSource) {
 
   if (!creditAdjustmentState.fee.manual) {
     if (!applySuggestedCancellationFee()) {
-      setCreditAdjustment('fee', subtotalAfterCartRule * normalizeCreditRate(getDefaultCreditFeeRate()) / 100, subtotalAfterCartRule);
+      setCreditAdjustment('fee', feeBase * normalizeCreditRate(getDefaultCreditFeeRate()) / 100, feeBase);
     }
   } else if (creditAdjustmentState.fee.source === 'rate') {
-    setCreditAdjustmentFromRate('fee', subtotalAfterCartRule, preserveManualSource);
+    setCreditAdjustmentFromRate('fee', feeBase, preserveManualSource);
   } else {
-    setCreditAdjustmentFromAmount('fee', subtotalAfterCartRule, preserveManualSource);
+    setCreditAdjustmentFromAmount('fee', feeBase, preserveManualSource);
   }
+}
+
+// Fees refer to the products after the cart rule adjustment; shipping is refunded without a fee.
+function getCreditFeeBase(totals) {
+  var cartRuleAdjustment = Math.min(totals.products, roundCreditAmount(getCreditAdjustmentAmount('cartRule')));
+  return Math.max(0, totals.products - cartRuleAdjustment);
 }
 
 function updateCreditTotals(preserveManualSource) {
@@ -513,22 +516,21 @@ function updateCreditTotals(preserveManualSource) {
   var cartRuleAdjustment = roundCreditAmount(getCreditAdjustmentAmount('cartRule'));
   setCreditAdjustment('cartRule', cartRuleAdjustment, totals.products, preserveManualSource);
 
-  var subtotalAfterCartRule = Math.max(0, totals.products + totals.shippingAdjustment - cartRuleAdjustment);
+  var totalBeforeFee = Math.max(0, totals.products + totals.shippingAdjustment - cartRuleAdjustment);
   var feeAdjustment = isNoCreditRefundMethod()
     ? 0
     : roundCreditAmount(getCreditAdjustmentAmount('fee'));
-  var creditTotal = Math.max(0, subtotalAfterCartRule - feeAdjustment);
-  setCreditAdjustment('fee', feeAdjustment, subtotalAfterCartRule, preserveManualSource);
+  var creditTotal = Math.max(0, totalBeforeFee - feeAdjustment);
+  setCreditAdjustment('fee', feeAdjustment, getCreditFeeBase(totals), preserveManualSource);
   updateCreditFeeAdjustmentState();
   $('#credit_cart_rule_adjustment').each(function () {
     this.setCustomValidity(cartRuleAdjustment > totals.products ? 'Der Rabattabzug übersteigt den Produktbetrag.' : '');
   });
   $('#credit_fee_adjustment').each(function () {
-    this.setCustomValidity(feeAdjustment > subtotalAfterCartRule ? 'Die Gebühr übersteigt den Gutschriftbetrag.' : '');
+    this.setCustomValidity(feeAdjustment > totalBeforeFee ? 'Die Gebühr übersteigt den Gutschriftbetrag.' : '');
   });
 
   $('#credit_products_total_display').text(formatCreditDisplay(totals.products));
-  $('#credit_subtotal_display').text(formatCreditDisplay(subtotalAfterCartRule));
   $('#credit_total_display').text(formatCreditRefundTotalDisplay(creditTotal));
   var suggestions = window.orderCreditSuggestions || {};
   var active = getActiveCreditSuggestion() || {};
@@ -589,10 +591,7 @@ function applySuggestedCancellationFee() {
     return false;
   }
   creditAdjustmentState.fee.manual = false;
-  var totals = getCreditEnteredTotals();
-  var cartRule = Math.min(totals.products, roundCreditAmount(getCreditAdjustmentAmount('cartRule')));
-  var feeBase = Math.max(0, totals.products + totals.shippingAdjustment - cartRule);
-  setCreditAdjustment('fee', methodSuggestion.amount, feeBase);
+  setCreditAdjustment('fee', methodSuggestion.amount, getCreditFeeBase(getCreditEnteredTotals()));
   return true;
 }
 
