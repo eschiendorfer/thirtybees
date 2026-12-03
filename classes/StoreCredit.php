@@ -146,7 +146,7 @@ class StoreCreditCore extends ObjectModel
             ->where('c.date_from <= NOW()')
             ->where('(c.date_to < "1900-00-00" OR c.date_to >= NOW())');
 
-        $row = $conn->getRow($sql);
+        $row = $conn->getArray($sql . ' FOR UPDATE')[0] ?? null;
         if (!is_array($row) || empty($row['id_store_credit'])) {
             return 0.0;
         }
@@ -165,9 +165,9 @@ class StoreCreditCore extends ObjectModel
                 'amount'   => ['type' => 'sql', 'value' => 'GREATEST(0, `amount` - ' . $consumedSql . ')'],
                 'date_upd' => ['type' => 'sql', 'value' => 'NOW()'],
             ],
-            'id_store_credit = ' . $idStoreCredit
+            'id_store_credit = ' . $idStoreCredit . ' AND amount >= ' . $consumedSql
         );
-        if (!$updated) {
+        if (!$updated || !$conn->Affected_Rows()) {
             return 0.0;
         }
 

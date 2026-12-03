@@ -226,7 +226,7 @@ class StoreCreditTransactionCore extends ObjectModel
             ->where('transaction_type = ' . (int)static::TYPE_PAYMENT_INSTRUMENT)
             ->orderBy('id_store_credit_transaction DESC');
 
-        return max(0, (int)Db::readOnly()->getValue($sql));
+        return max(0, (int)Db::getInstance()->getValue($sql));
     }
 
     /**

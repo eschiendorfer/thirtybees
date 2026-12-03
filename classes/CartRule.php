@@ -1066,6 +1066,24 @@ class CartRuleCore extends ObjectModel
     }
 
     /**
+     * Counts the orders in which the customer has used this cart rule
+     *
+     * @param int $idCustomer
+     *
+     * @return DbQuery
+     */
+    protected function getCustomerUsageQuery($idCustomer)
+    {
+        return (new DbQuery())
+            ->select('COUNT(*)')
+            ->from('orders', 'o')
+            ->leftJoin('order_cart_rule', 'od', 'od.`id_order` = o.`id_order`')
+            ->where('o.`id_customer` = '.(int) $idCustomer)
+            ->where('od.`id_cart_rule` = '.(int) $this->id)
+            ->where('o.`current_state` != '.(int) Configuration::get('PS_OS_ERROR'));
+    }
+
+    /**
      * Check if this cart rule can be applied
      *
      * @param Context $context
@@ -1099,15 +1117,7 @@ class CartRuleCore extends ObjectModel
 
         $conn = Db::readOnly();
         if ($context->cart->id_customer) {
-            $quantityUsed = $conn->getValue(
-                (new DbQuery())
-                    ->select('COUNT(*)')
-                    ->from('orders', 'o')
-                    ->leftJoin('order_cart_rule', 'od', 'od.`id_order` = o.`id_order`')
-                    ->where('o.`id_customer` = '.(int) $context->cart->id_customer)
-                    ->where('od.`id_cart_rule` = '.(int) $this->id)
-                    ->where('o.`current_state` != '.(int) Configuration::get('PS_OS_ERROR'))
-            );
+            $quantityUsed = (int) $conn->getValue($this->getCustomerUsageQuery((int) $context->cart->id_customer));
             if ($quantityUsed + 1 > $this->quantity_per_user) {
                 return (!$displayError) ? false : Tools::displayError('You cannot use this voucher anymore (usage limit reached)');
             }
