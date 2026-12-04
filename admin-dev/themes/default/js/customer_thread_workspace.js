@@ -33,9 +33,9 @@
 
     function hasReplyContent(form) {
       var message = String($(form).find('[name="reply_message"]').val() || '');
-      var content = document.createElement('div');
-      content.innerHTML = message;
-      if (String(content.textContent || content.innerText || '').replace(/\u00a0/g, ' ').trim() !== '') {
+      // DOMParser creates a detached document, so markup in the message (e.g. <img onerror>) never loads or runs.
+      var text = new DOMParser().parseFromString(message, 'text/html').body.textContent;
+      if (String(text || '').replace(/\u00a0/g, ' ').trim() !== '') {
         return true;
       }
 
