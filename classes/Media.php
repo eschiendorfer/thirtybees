@@ -1193,7 +1193,7 @@ class MediaCore
                 ],
                 'doc' => [
                     'mimeType'           => 'application/msword',
-                    'mimeTypes'          => ['application/msword', 'application/octet-stream'],
+                    'mimeTypes'          => ['application/msword', 'application/vnd.ms-office'],
                     'extensions'         => ['doc'],
                     'uploadFrontOffice' => true,
                     'uploadBackOffice'  => true,
@@ -1207,7 +1207,7 @@ class MediaCore
                 ],
                 'xls' => [
                     'mimeType'           => 'application/vnd.ms-excel',
-                    'mimeTypes'          => ['application/vnd.ms-excel', 'application/octet-stream'],
+                    'mimeTypes'          => ['application/vnd.ms-excel', 'application/vnd.ms-office'],
                     'extensions'         => ['xls'],
                     'uploadFrontOffice' => true,
                     'uploadBackOffice'  => true,
