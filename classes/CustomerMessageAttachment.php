@@ -14,6 +14,8 @@ class CustomerMessageAttachmentCore extends ObjectModel
     const DEFAULT_MAX_ATTACHMENTS = 10;
     const DEFAULT_MAX_TOTAL_SIZE_MB = 100;
     const DEFAULT_MAX_EMAIL_TOTAL_SIZE_MB = 15;
+    // All guests together: limits storage and image conversion load when bots switch sessions or IP addresses
+    const MAX_PENDING_GUEST_TOTAL_SIZE_MB = 500;
     const IMAGE_MAX_WIDTH = 1400;
     const IMAGE_MAX_HEIGHT = 1000;
     const THUMBNAIL_MAX_WIDTH = 150;
@@ -616,6 +618,24 @@ class CustomerMessageAttachmentCore extends ObjectModel
     }
 
     /**
+     * Returns the upload size of all pending guest attachments of the last 24 hours (not yet sent with a message).
+     *
+     * @return int
+     */
+    public static function getPendingGuestUploadSize()
+    {
+        return (int) Db::getInstance()->getValue(
+            (new DbQuery())
+                ->select('COALESCE(SUM(`upload_size`), 0)')
+                ->from(static::$definition['table'])
+                ->where('`id_customer_message` = 0')
+                ->where('`id_customer` = 0')
+                ->where('`id_employee` = 0')
+                ->where('`date_add` > DATE_SUB(NOW(), INTERVAL 24 HOUR)')
+        );
+    }
+
+    /**
      * @param CustomerMessageAttachment[] $attachments
      *
      * @return int
@@ -723,6 +743,12 @@ class CustomerMessageAttachmentCore extends ObjectModel
     public static function getMaximumEmailTotalBytes()
     {
         return static::getMaximumEmailTotalSizeMb() * 1024 * 1024;
+    }
+
+    /** @return int */
+    public static function getMaximumPendingGuestTotalBytes()
+    {
+        return static::MAX_PENDING_GUEST_TOTAL_SIZE_MB * 1024 * 1024;
     }
 
     /**
