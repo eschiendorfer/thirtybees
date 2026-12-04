@@ -122,12 +122,17 @@ function updateNotifications() {
 
 /* renderers for default notification types */
 
+// Customer-entered values (names, e-mail addresses) must never be rendered as HTML.
+function escapeNotificationText(value) {
+  return $('<div>').text(value || '').html();
+}
+
 function renderOrderNotification(notification, translations) {
   var html = '';
   html += "<a id='notification_order"+notification.id+"' href='"+notification.link+"'>";
   html += "<p>" + translations.orderNumber + "&nbsp;<strong>#" + parseInt(notification.id, 10) + "</strong></p>";
   html += "<p class='pull-right'>" + translations.total + "&nbsp;<span class='total badge badge-success'>" + notification.total + "</span></p>";
-  html += "<p>" + translations.from + "&nbsp;<strong>" + notification.customerName + "</strong></p>";
+  html += "<p>" + translations.from + "&nbsp;<strong>" + escapeNotificationText(notification.customerName) + "</strong></p>";
   html += "<small class='text-muted'><i class='icon-time'></i>&nbsp;" + moment(notification.ts * 1000).fromNow() + "</small>";
   html += "</a>";
   return html;
@@ -136,7 +141,7 @@ function renderOrderNotification(notification, translations) {
 function renderCustomerNotification(notification, translations) {
   var html = '';
   html += "<a id='notification_customer_"+notification.id+"' href='"+notification.link+"'>";
-  html += "<p><span class='notification-customer-name-title'>" + translations.customerName + "</span>&nbsp;<strong>" + notification.customerName + "</strong></p>";
+  html += "<p><span class='notification-customer-name-title'>" + translations.customerName + "</span>&nbsp;<strong>" + escapeNotificationText(notification.customerName) + "</strong></p>";
   html += "<small class='text-muted'><i class='icon-time'></i>&nbsp;" + moment(notification.ts * 1000).fromNow() + "</small>";
   html += "</a>";
   return html;
@@ -145,16 +150,16 @@ function renderCustomerNotification(notification, translations) {
 function renderCustomerMessageNotification(notification, translations) {
   var html = '';
   html += "<a id='notification_customer_message_"+notification.id+"' href='"+notification.link+"'>";
-  html += "<p>" + translations.from + "&nbsp;<strong>" + notification.from + "</strong></p>";
+  html += "<p>" + translations.from + "&nbsp;<strong>" + escapeNotificationText(notification.from) + "</strong></p>";
   html += "<small class='text-muted'><i class='icon-time'></i>&nbsp;" + moment(notification.ts * 1000).fromNow() + "</small>";
   html += "</a>";
   return html;
 }
 
 function renderCustomerServiceNotification(notification) {
-  var title = $('<div>').text(notification.title || '').html();
-  var customer = $('<div>').text(notification.customer || '').html();
-  var reference = $('<div>').text(notification.reference || '').html();
+  var title = escapeNotificationText(notification.title);
+  var customer = escapeNotificationText(notification.customer);
+  var reference = escapeNotificationText(notification.reference);
   var html = '';
   html += "<a href='"+notification.link+"'>";
   html += '<p><strong>' + title + '</strong>' + (reference ? '&nbsp;<span class="text-muted">' + reference + '</span>' : '') + '</p>';
