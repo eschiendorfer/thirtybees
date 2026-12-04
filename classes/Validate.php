@@ -1091,6 +1091,19 @@ class ValidateCore
     }
 
     /**
+     * Check if URL is absolute and uses http or https, so it can safely be rendered as a link
+     *
+     * @param string $url URL to validate
+     *
+     * @return bool Validity is ok or not
+     */
+    public static function isHttpUrl($url)
+    {
+        return static::isAbsoluteUrl($url)
+            && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    }
+
+    /**
      * @param string $engine
      *
      * @return bool

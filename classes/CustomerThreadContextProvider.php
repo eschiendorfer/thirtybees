@@ -112,7 +112,7 @@ class CustomerThreadContextProviderCore
                 $context['related_order_reference'] = (string) $order->reference;
             }
         }
-        if (!empty($data['source_url']) && Validate::isUrl((string) $data['source_url'])) {
+        if (!empty($data['source_url']) && Validate::isHttpUrl((string) $data['source_url'])) {
             $context['fields'][] = [
                 'label' => $this->translate('Source page'),
                 'value' => (string) $data['source_url'],
